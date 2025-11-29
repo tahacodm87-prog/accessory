@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>فروشگاه اکسسوری</title>
+<style>
+body {
+    font-family: sans-serif;
+    direction: rtl;
+    background: #f5f5f5;
+    margin: 0;
+}
+
+header {
+    background: #d10020;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+nav button, nav a {
+    margin: 0 5px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    color: white;
+    background: #ff3366;
+}
+
+.products {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.product {
+    width: 200px;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.product img {
+    width: 100%;
+}
+
+button {
+    padding: 8px 10px;
+    background: #d10020;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>فروشگاه اکسسوری</h1>
+    <nav>
+        <button onclick="filterCategory('all')">همه</button>
+        <span id="categoryButtons"></span>
+        <button onclick="showCart()">سبد خرید</button>
+    </nav>
+</header>
+
+<section id="productList" class="products"></section>
+
+<div id="cartSection" style="display:none;">
+    <h2 style="text-align:center;">سبد خرید</h2>
+    <div id="cartItems" class="products"></div>
+    <div style="text-align:center; margin-top:20px;">
+        <h3>مبلغ کل: <span id="total"></span> تومان</h3>
+        <button onclick="pay()">پرداخت (نمایشی)</button>
+        <button onclick="closeCart()">بازگشت</button>
+    </div>
+</div>
+
+<div id="paymentResult" style="display:none; text-align:center; margin-top:50px; font-size:24px;"></div>
+
+<script>
+// داده‌ها
+let products = JSON.parse(localStorage.getItem("products")) || [
+    { id: 1, title: "گردنبند طلا", price: 1200000, image: "https://via.placeholder.com/200", category: "گردنبند" },
+    { id: 2, title: "دستبند نقره", price: 450000, image: "https://via.placeholder.com/200", category: "دستبند" },
+    { id: 3, title: "ساعت مچی", price: 2300000, image: "https://via.placeholder.com/200", category: "ساعت" },
+    { id: 4, title: "کلاه اسپرت", price: 150000, image: "https://via.placeholder.com/200", category: "کلاه" }
+];
+
+let categories = JSON.parse(localStorage.getItem("categories")) || ["گردنبند", "دستبند", "ساعت", "کلاه"];
+
+// ذخیره داده‌ها
+function saveData() {
+    localStorage.setItem("products", JSON.stringify(products));
+    localStorage.setItem("categories", JSON.stringify(categories));
+}
+
+// بارگذاری دسته‌ها
+function loadCategories() {
+    let container = document.getElementById("categoryButtons");
+    container.innerHTML = "";
+    categories.forEach(c=>{
+        container.innerHTML += `<button onclick="filterCategory('${c}')">${c}</button>`;
+    });
+}
+
+// نمایش محصولات
+function loadProducts(list) {
+    const box = document.getElementById("productList");
+    box.innerHTML = "";
+    list.forEach(p=>{
+        box.innerHTML += `<div class="product">
+            <img src="${p.image}">
+            <h3>${p.title}</h3>
+            <p>${p.price.toLocaleString()} تومان</p>
+            <button onclick="addToCart(${p.id})">افزودن به سبد</button>
+        </div>`;
+    });
+}
+
+// بارگذاری اولیه
+window.onload = () => {
+    loadCategories();
+    loadProducts(products);
+};
+
+// فیلتر دسته‌ها
+function filterCategory(cat){
+    if(cat=="all") loadProducts(products);
+    else loadProducts(products.filter(p=>p.category==cat));
+}
+
+// سبد خرید
+function addToCart(id){
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    cart.push(id);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    alert("به سبد خرید اضافه شد!");
+}
+
+function showCart(){
+    document.getElementById("productList").style.display = "none";
+    document.getElementById("cartSection").style.display = "block";
+    updateCart();
+}
+
+function closeCart(){
+    document.getElementById("cartSection").style.display = "none";
+    document.getElementById("productList").style.display = "flex";
+    document.getElementById("paymentResult").style.display = "none";
+}
+
+function updateCart(){
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const box = document.getElementById("cartItems");
+    box.innerHTML = "";
+    let total=0;
+    cart.forEach(id=>{
+        let p=products.find(x=>x.id==id);
+        if(p){
+            total+=p.price;
+            box.innerHTML += `<div class="product">
+                <img src="${p.image}">
+                <h3>${p.title}</h3>
+                <p>${p.price.toLocaleString()} تومان</p>
+            </div>`;
+        }
+    });
+    document.getElementById("total").innerText = total.toLocaleString();
+}
+
+// پرداخت نمایشی
+function pay(){
+    document.getElementById("cartSection").style.display = "none";
+    document.getElementById("paymentResult").style.display = "block";
+    let success = Math.random()<0.9;
+    if(success){
+        document.getElementById("paymentResult").innerHTML='<span style="color:green;">پرداخت با موفقیت انجام شد ✔</span>';
+        localStorage.removeItem("cart");
+    }else{
+        document.getElementById("paymentResult").innerHTML='<span style="color:red;">پرداخت انجام نشد ✖</span>';
+    }
+}
+</script>
+
+</body>
+</html>
